@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Farmer Dashboard</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <h1>👨‍🌾 Farmer Dashboard</h1>
+  </header>
+
+  <div class="form-box">
+    <h2>Add New Crop</h2>
+
+    <form id="cropForm">
+      <input type="number" id="farmer_id" placeholder="Farmer ID" required>
+      <input type="text" id="crop_name" placeholder="Crop Name" required>
+      <input type="number" id="price" placeholder="Price per KG" required>
+      <input type="number" id="qty" placeholder="Available Quantity (KG)" required>
+      <input type="text" id="location" placeholder="Location">
+      <textarea id="description" placeholder="Description"></textarea>
+      <button type="submit">Add Crop</button>
+    </form>
+
+    <p id="msg"></p>
+  </div>
+
+<script>
+document.getElementById("cropForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = {
+      farmer_id: document.getElementById("farmer_id").value,
+      crop_name: document.getElementById("crop_name").value,
+      price_per_kg: document.getElementById("price").value,
+      available_quantity_kg: document.getElementById("qty").value,
+      location: document.getElementById("location").value,
+      description: document.getElementById("description").value
+    };
+
+    const res = await fetch("http://localhost:4000/api/crops", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    document.getElementById("msg").innerHTML = result.message;
+});
+</script>
+
+</body>
+</html>

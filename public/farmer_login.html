@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Farmer Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>👨‍🌾 Farmer Login</h1>
+</header>
+
+<div class="page-container">
+  <div class="panel">
+    <h2>Enter Farmer Email & Password</h2>
+
+    <form id="farmerLoginForm">
+      <input id="email" type="text" placeholder="Farmer Email" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <button type="submit">Login as Farmer</button>
+    </form>
+
+    <p id="msg"></p>
+  </div>
+</div>
+
+<script>
+document.getElementById("farmerLoginForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  var body = {
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
+  };
+
+  fetch("http://localhost:4000/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(data) {
+    var msg = document.getElementById("msg");
+    msg.innerText = data.message || "";
+
+    if (!data.user) return;
+
+    var role = String(data.user.role || "").toLowerCase().trim();
+
+    if (role === "farmer") {
+      window.location.href = "farmer.html";
+    } else {
+      msg.innerText = "This account is not a Farmer.";
+    }
+  })
+  .catch(function(err) {
+    document.getElementById("msg").innerText = "Server error";
+  });
+});
+</script>
+
+</body>
+</html>

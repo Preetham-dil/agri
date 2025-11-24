@@ -1,0 +1,126 @@
+                                                                                                                                                                                                                <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Buyer – Agri Market</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🛒 Buyer Dashboard</h1>
+  <p>Browse crops and place orders</p>
+</header>
+
+<div class="page-container">
+
+  <section class="panel">
+    <h2>Available Crops</h2>
+    <button id="loadCropsBtn">🔄 Refresh List</button>
+    <table id="cropsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Crop</th>
+          <th>Price/kg</th>
+          <th>Available (kg)</th>
+          <th>Location</th>
+          <th>Qty to Order</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- rows added by JS -->
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Place Order (Manual)</h2>
+    <form id="orderForm">
+      <input type="number" id="buyer_id" placeholder="Buyer ID (e.g. 3)" required>
+      <input type="number" id="crop_id" placeholder="Crop ID" required>
+      <input type="number" id="quantity_kg" placeholder="Quantity (kg)" required>
+      <button type="submit">Place Order</button>
+    </form>
+    <p id="orderMsg"></p>
+  </section>
+
+</div>
+
+<script>
+const API_BASE = "http://localhost:4000";
+
+// Load crops into table
+async function loadCrops() {
+  const res = await fetch(API_BASE + "/api/crops");
+  const crops = await res.json();
+
+  const tbody = document.querySelector("#cropsTable tbody");
+  tbody.innerHTML = "";
+
+  crops.forEach(crop => {
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td>${crop.id}</td>
+      <td>${crop.crop_name}</td>
+      <td>₹${crop.price_per_kg}</td>
+      <td>${crop.available_quantity_kg}</td>
+      <td>${crop.location || ""}</td>
+      <td><input type="number" min="1" max="${crop.available_quantity_kg}" value="1" class="qty-input"></td>
+      <td><button class="order-btn">Order</button></td>
+    `;
+
+    // button click → place order
+    tr.querySelector(".order-btn").addEventListener("click", async () => {
+      const qty = tr.querySelector(".qty-input").value;
+      const buyerId = prompt("Enter your Buyer ID (e.g. 3):");
+      if (!buyerId) return;
+
+      const body = {
+        buyer_id: Number(buyerId),
+        crop_id: crop.id,
+        quantity_kg: Number(qty)
+      };
+
+      const resp = await fetch(API_BASE + "/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+
+      const data = await resp.json();
+      alert(data.message || "Order response received");
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+// manual order form
+document.getElementById("orderForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = {
+    buyer_id: Number(document.getElementById("buyer_id").value),
+    crop_id: Number(document.getElementById("crop_id").value),
+    quantity_kg: Number(document.getElementById("quantity_kg").value)
+  };
+
+  const res = await fetch(API_BASE + "/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+
+  const data = await res.json();
+  document.getElementById("orderMsg").innerText =
+    data.message || ("Error: " + (data.error || "Unknown"));
+});
+
+// initial load
+document.getElementById("loadCropsBtn").addEventListener("click", loadCrops);
+window.addEventListener("load", loadCrops);
+</script>
+
+</body>
+</html>                                                                                                                              

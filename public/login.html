@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login | Agri Market Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body style="background:#f5f5f5;font-family:Arial;">
+    <div class="header">
+        <h1>🌾 Agri Market Portal</h1>
+        <p>Select Your Login Type</p>
+    </div>
+
+    <div class="container" style="max-width:400px; margin:auto;">
+
+        <button onclick="location.href='farmer_login.html'" class="btn btn-green">
+            👨‍🌾 Farmer Login
+        </button>
+
+        <button onclick="location.href='buyer_login.html'" class="btn btn-blue">
+            🛒 Buyer Login
+        </button>
+
+        <button onclick="location.href='admin_login.html'" class="btn btn-red">
+            👨‍💼 Admin Login
+        </button>
+
+    </div>
+
+    <style>
+        .header {
+            background:#2e7d32;
+            padding:20px;
+            text-align:center;
+            color:white;
+            border-radius:0 0 15px 15px;
+            margin-bottom:30px;
+        }
+        .container button {
+            width:100%;
+            padding:15px;
+            margin:10px 0;
+            border:none;
+            color:white;
+            font-size:18px;
+            border-radius:10px;
+            cursor:pointer;
+        }
+        .btn-green { background:#4caf50; }
+        .btn-blue { background:#2196f3; }
+        .btn-red { background:#f44336; }
+    </style>
+</body>
+</html>
